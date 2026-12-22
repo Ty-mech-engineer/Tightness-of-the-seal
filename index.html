@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Moment dokręcenia złącza</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--card:light-dark(#fff,#1d1f22);--ink:light-dark(#111,#eceef0);--mut:light-dark(#5a5f66,#9aa0a8);--line:light-dark(#c9ccd1,#33363b);--warn:light-dark(#b42318,#ff7a6b);--steel:light-dark(#c4c8ce,#50555d);--nutc:light-dark(#7d838c,#868c95);
+--cT:#1f6feb;--cN:#e0a400;--cG:#ff4f00;--cF:#0fa3b1}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,5vw,48px);line-height:1.05;font-weight:500;margin:0 0 8px}
+h2{font-size:22px;font-weight:500;margin:0 0 14px;line-height:1.2}
+p{margin:0 0 12px;max-width:70ch}
+.mut{color:var(--mut)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr)}}
+.read{background:#111;color:#f2f2f2;border-radius:14px;padding:20px 22px;margin:16px 0 0}
+:root[data-theme=dark] .read{background:#000}
+.big{font-size:clamp(48px,9vw,84px);line-height:1;font-weight:700;letter-spacing:-.02em}
+.big small{font-size:.35em;font-weight:500;color:#bbb;margin-left:6px}
+.win{font-size:17px;margin-top:8px;color:#ddd}
+.win b{color:#fff;font-weight:500}
+.sub{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:10px;color:#bbb;font-size:15px}
+.sub b{color:#fff;font-weight:500}
+.scale{position:relative;height:34px;margin-top:18px;border-top:1px solid #555}
+.scale i{position:absolute;top:0;width:1px;height:8px;background:#777}
+.scale span{position:absolute;top:12px;font-size:13px;color:#999;transform:translateX(-50%)}
+.scale .ok{position:absolute;top:-6px;height:6px;background:var(--cG);border-radius:2px}
+.scale .bad{position:absolute;top:-6px;height:6px;background:repeating-linear-gradient(45deg,#b42318 0 4px,#5a1410 4px 8px)}
+.ptr{position:absolute;top:-18px;width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:12px solid #fff;transform:translateX(-50%);transition:left .3s}
+svg.sec{width:100%;height:auto;display:block}
+svg.sec .el{transition:opacity .2s}
+svg.sec.focus .el{opacity:.25}
+svg.sec.focus .el.hl{opacity:1}
+.warns{margin-top:12px;display:grid;gap:8px}
+.warns div{border-left:4px solid var(--warn);background:var(--card);padding:10px 12px;border-radius:6px;font-size:15px}
+.warns div.info{border-color:var(--nutc)}
+</style>
+<section class="band">
+ <div class="wrap top">
+  <div>
+   <h1>Moment dokręcenia złącza z uszczelnieniem czołowym</h1>
+   <p class="mut">Nakrętka dociska uszczelkę płaską między czołami złącza. Ile Nm trzeba, żeby gaz nie uciekał, a uszczelka nie została zgnieciona.</p>
+   <svg class="sec" id="sec" viewBox="0 0 520 260" role="img" aria-label="Przekrój złącza: gwint, nakrętka, uszczelka, gaz">
+    <defs>
+     <pattern id="th" width="8" height="10" patternUnits="userSpaceOnUse"><path d="M0 10 L4 0 L8 10" fill="none" stroke="#fff" stroke-width="1.4" opacity=".8"/></pattern>
+    </defs>
+    <g class="el" data-k="F">
+     <rect x="20" y="150" width="480" height="40" fill="var(--cF)" opacity=".28"/>
+     <text x="30" y="176" font-size="14" font-weight="500" fill="var(--cF)">gaz, p</text>
+     <g stroke="var(--cF)" stroke-width="2.5" fill="var(--cF)">
+      <line x1="140" y1="170" x2="92" y2="170"/><path d="M92 164 L80 170 L92 176Z" stroke="none"/>
+      <line x1="380" y1="170" x2="428" y2="170"/><path d="M428 164 L440 170 L428 176Z" stroke="none"/>
+     </g>
+     <text x="300" y="208" font-size="13" fill="var(--cF)" id="lbP">p</text>
+    </g>
+    <g class="el" data-k="X">
+     <path d="M20 150 H250 V80 H232 V128 H20 Z" fill="var(--steel)" stroke="var(--ink)" stroke-width="1"/>
+     <path d="M262 150 H500 V96 H420 V70 H262 Z" fill="var(--steel)" stroke="var(--ink)" stroke-width="1"/>
+     <text x="40" y="120" font-size="13" fill="var(--ink)">króciec</text>
+     <text x="430" y="90" font-size="13" fill="var(--ink)">korpus</text>
+    </g>
+    <g class="el" data-k="N">
+     <path d="M200 40 H420 V62 H300 V70 H226 V128 H200 Z" fill="var(--nutc)" stroke="var(--ink)" stroke-width="1"/>
+     <rect x="226" y="80" width="6" height="48" fill="var(--cN)" stroke="var(--ink)" stroke-width=".8"/>
+     <text x="206" y="30" font-size="14" font-weight="500" fill="var(--cN)">nakrętka</text>
+     <text x="130" y="96" font-size="13" fill="var(--cN)">oparcie, μK</text>
+     <path d="M196 92 L224 100" stroke="var(--cN)" stroke-width="1.5"/>
+    </g>
+    <g class="el" data-k="T">
+     <rect x="300" y="62" width="120" height="8" fill="var(--cT)"/>
+     <rect x="300" y="62" width="120" height="8" fill="url(#th)"/>
+     <text x="330" y="54" font-size="14" font-weight="500" fill="var(--cT)" id="lbTh">gwint</text>
+    </g>
+    <g class="el" data-k="G">
+     <rect x="250" y="96" width="12" height="54" fill="var(--cG)" stroke="var(--ink)" stroke-width="1"/>
+     <text x="270" y="124" font-size="14" font-weight="500" fill="var(--cG)">uszczelka</text>
+     <g stroke="var(--cG)" stroke-width="3" fill="var(--cG)">
+      <line x1="236" y1="228" x2="300" y2="228"/><path d="M300 221 L314 228 L300 235Z" stroke="none"/>
+     </g>
+     <text x="236" y="252" font-size="13" fill="var(--ink)" id="lbF">F docisku</text>
+    </g>
+   </svg>
+  </div>
+  <div>
+   <div class="read" aria-live="polite">
+    <div style="color:#aaa;font-size:15px">Moment dokręcenia nakrętki</div>
+    <div class="big" id="mOut">–<small>Nm</small></div>
+    <div class="win" id="win"></div>
+    <div class="sub">
+     <span>Siła docisku <b id="fOut">–</b></span>
+     <span>Nacisk przy montażu <b id="sOut">–</b></span>
+     <span>Nacisk w pracy, po relaksacji <b id="s2Out">–</b></span>
+    </div>
+    <div class="sub" id="lkOut" hidden></div>
+    <div class="scale" id="scale"></div>
+   </div>
+   <div class="warns" id="warns"></div>
+  </div>
+ </div>
+</section>
+
+<style>
+.form{background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:18px}
+fieldset{border:1px solid var(--line);border-top:6px solid var(--c);border-radius:10px;margin:0;padding:14px 16px 16px;display:grid;gap:10px;align-content:start;background:var(--bg);transition:box-shadow .2s}
+fieldset:focus-within{box-shadow:0 0 0 2px var(--c)}
+legend{font-weight:700;font-size:18px;padding:0 6px;margin-left:-6px;color:var(--c);background:var(--bg);border-radius:4px}
+fieldset[data-k=X]{--c:var(--mut)}
+fieldset[data-k=T]{--c:var(--cT)}fieldset[data-k=N]{--c:var(--cN)}fieldset[data-k=G]{--c:var(--cG)}fieldset[data-k=F]{--c:var(--cF)}
+label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+input,select{font:16px Geist,system-ui,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:8px 10px;width:100%}
+input:focus-visible,select:focus-visible{outline:2px solid var(--c,#ff4f00);outline-offset:1px}
+.hint{font-size:14px;color:var(--mut);margin:0}
+.lk{display:grid;gap:10px;border-top:1px dashed var(--cG);padding-top:10px}
+.lk[hidden],.pts[hidden],#lk1[hidden],label[hidden]{display:none}
+.pts{display:grid;gap:8px}
+</style>
+<section class="band form">
+ <div class="wrap">
+  <p class="mut" style="margin-bottom:16px">Kliknij pole, a odpowiedni element podświetli się na rysunku. Wartości startowe to przykład: G 1/2, uszczelka miedziana, wodór 40 bar. Wartości przy materiałach są orientacyjne — wpisz dane z karty producenta.</p>
+  <div class="grid">
+   <fieldset data-k="T">
+    <legend>Gwint</legend>
+    <label>Typ i rozmiar<select id="thr"></select></label>
+    <div class="row2">
+     <label>Średnica d [mm]<input id="d" type="text" step="0.001" inputmode="decimal"></label>
+     <label>Skok P [mm]<input id="P" type="text" step="0.001" inputmode="decimal"></label>
+    </div>
+    <div class="row2">
+     <label>Kąt zarysu α [°]<input id="al" type="text" step="1" inputmode="decimal"></label>
+     <label>Tarcie w gwincie μG<input id="mg" type="text" step="0.01" inputmode="decimal"></label>
+    </div>
+   </fieldset>
+   <fieldset data-k="N">
+    <legend>Nakrętka i smarowanie</legend>
+    <label>Smarowanie gwintu i oparcia<select id="lub"></select></label>
+    <div class="row2">
+     <label>Oparcie Ø wewn. [mm]<input id="dki" type="text" step="0.1" inputmode="decimal"></label>
+     <label>Oparcie Ø zewn. [mm]<input id="dka" type="text" step="0.1" inputmode="decimal"></label>
+    </div>
+    <label>Tarcie pod nakrętką μK<input id="mk" type="text" step="0.01" inputmode="decimal"></label>
+   </fieldset>
+   <fieldset data-k="G">
+    <legend>Uszczelka</legend>
+    <label>Materiał<select id="gm"></select></label>
+    <label>Co podaje karta producenta<select id="gmode">
+     <option value="q">Nacisk min i maks</option>
+     <option value="l">Nieszczelność (mg/s)</option>
+    </select></label>
+    <div class="row2">
+     <label>Ø wewn. [mm]<input id="gi" type="text" step="0.1" inputmode="decimal"></label>
+     <label>Ø zewn. [mm]<input id="go" type="text" step="0.1" inputmode="decimal"></label>
+    </div>
+    <div class="row2">
+     <label id="lbQmin">Nacisk min [MPa]<input id="qmin" type="text" step="1" inputmode="decimal"></label>
+     <label>Nacisk maks [MPa]<input id="qmax" type="text" step="1" inputmode="decimal" placeholder="brak danych"></label>
+    </div>
+    <label>Relaksacja uszczelki [%]<input id="rel" type="text" step="1" min="0" max="90" inputmode="decimal"></label>
+    <div id="lk" class="lk" hidden>
+     <p class="hint" style="color:var(--ink);font-weight:500">Dane z badania w karcie</p>
+     <label>Rodzaj danych<select id="lsrc">
+      <option value="1">Nieszczelność przy jednym nacisku</option>
+      <option value="c">Krzywa: 2–3 punkty (nacisk, nieszczelność)</option>
+     </select></label>
+     <label>Jednostka nieszczelności<select id="lunit"><option value="s">mg/s (uszczelka badana)</option><option value="m">mg/(s·m)</option></select></label>
+     <div id="lk1">
+      <label>Nieszczelność przy nacisku z badania<input id="lref" type="text" step="0.001" inputmode="decimal"></label>
+     </div>
+     <div id="lkc" class="pts" hidden>
+      <div class="row2"><label>Nacisk 1 [MPa]<input id="q1" type="text" step="1" inputmode="decimal"></label><label>Nieszczelność 1<input id="l1" type="text" step="0.0001" inputmode="decimal"></label></div>
+      <div class="row2"><label>Nacisk 2 [MPa]<input id="q2" type="text" step="1" inputmode="decimal"></label><label>Nieszczelność 2<input id="l2" type="text" step="0.0001" inputmode="decimal"></label></div>
+      <div class="row2"><label>Nacisk 3 [MPa]<input id="q3" type="text" step="1" inputmode="decimal" placeholder="opcjonalnie"></label><label>Nieszczelność 3<input id="l3" type="text" step="0.0001" inputmode="decimal" placeholder="opcjonalnie"></label></div>
+     </div>
+     <div class="row2" id="lkDims">
+      <label>Badana Ø wewn. [mm]<input id="tgi" type="text" step="1" inputmode="decimal"></label>
+      <label>Badana Ø zewn. [mm]<input id="tgo" type="text" step="1" inputmode="decimal"></label>
+     </div>
+     <div class="row2">
+      <label>Gaz badania<select id="tgas"></select></label>
+      <label>Ciśnienie badania [bar]<input id="tp" type="text" step="1" inputmode="decimal"></label>
+     </div>
+     <label id="lbLdop">Dopuszczalna nieszczelność złącza [mg/s]<input id="ldop" type="text" step="0.0001" inputmode="decimal"></label>
+    </div>
+    <p class="hint" id="gHint">Wpisz wartości z karty producenta. Podpowiedzi przy materiałach są orientacyjne.</p>
+   </fieldset>
+   <fieldset data-k="F">
+    <legend>Gaz i ciśnienie</legend>
+    <label>Medium<select id="gas"></select></label>
+    <div class="row2">
+     <label>Ciśnienie [bar]<input id="p" type="text" step="0.5" min="0" inputmode="decimal"></label>
+     <label>Wsp. bezpieczeństwa k<input id="k" type="text" step="0.05" min="1" inputmode="decimal"></label>
+    </div>
+    <p class="hint">k mnoży minimalną siłę docisku: pokrywa rozrzut tarcia, dokładność klucza i relaksację uszczelki.</p>
+   </fieldset>
+  </div>
+ </div>
+</section>
+
+<style>
+.steps summary{cursor:pointer;font-size:20px;font-weight:500;min-height:44px;display:flex;align-items:center;gap:10px;list-style:none}
+.steps summary::-webkit-details-marker{display:none}
+.steps summary::before{content:"+";display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);font-weight:700}
+.steps[open] summary::before{content:"−"}
+.steps summary:focus-visible{outline:2px solid var(--cG);outline-offset:2px}
+#stepsBody{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px;margin-top:14px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.step h3{margin:0 0 4px;font-size:17px;font-weight:500}
+.step p{font-size:15px;color:var(--mut);margin:0 0 8px}
+.step pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+</style>
+<section class="band" style="padding-block:20px">
+ <div class="wrap">
+  <details class="steps" id="steps">
+   <summary>Pokaż obliczenia krok po kroku</summary>
+   <div id="stepsBody"></div>
+  </details>
+ </div>
+</section>
+
+<style>
+.lkband[hidden]{display:none}
+.note{border-left:5px solid var(--cG);background:var(--card);padding:14px 16px;border-radius:8px;font-size:17px;max-width:none}
+.note b{font-weight:700}
+svg.lc{width:100%;height:300px;display:block;margin-top:14px}
+svg.lc text{font:13px Geist,system-ui,sans-serif;fill:var(--mut)}
+</style>
+<section class="band lkband" id="lkBand" hidden>
+ <div class="wrap">
+  <h2>Nieszczelność złącza w funkcji momentu</h2>
+  <p class="note" id="lkNote"></p>
+  <svg class="lc" id="lc" role="img" aria-label="Wykres nieszczelności złącza w funkcji momentu dokręcenia"></svg>
+  <p class="mut" style="font-size:14px">Oś pionowa logarytmiczna. Pomarańczowa linia: nieszczelność złącza, turkusowa: wymaganie. Pionowe linie: moment minimalny i zalecany (z k).</p>
+ </div>
+</section>
+
+<style>
+.cmp{display:grid;gap:12px;margin-top:6px}
+.bar{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr) 7.5em;gap:10px;align-items:center;font-size:15px}
+.bar .t{position:relative;height:20px;background:var(--line);border-radius:4px}
+.bar .t i{position:absolute;top:0;bottom:0;background:var(--nutc);border-radius:4px}
+.bar.on .t i{background:var(--cG)}
+.bar.on span:first-child{font-weight:500}
+.bar b{text-align:right;font-weight:500;font-size:14px}
+@media(max-width:520px){.bar{grid-template-columns:minmax(0,1fr) 7.5em}.bar .t{grid-column:1/-1;grid-row:2}}
+.split{display:flex;height:26px;border-radius:4px;overflow:hidden;margin:8px 0 6px}
+.split i{display:block;height:100%}
+.leg{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;color:var(--mut)}
+.leg span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;background:var(--c)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px)}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band">
+ <div class="wrap two">
+  <div>
+   <h2>To samo złącze, inne smarowanie</h2>
+   <p class="mut">Okno momentu od szczelności (min) do zgniotu uszczelki (maks) dla każdego stanu gwintu.</p>
+   <div class="cmp" id="cmp"></div>
+  </div>
+  <div>
+   <h2>Gdzie idzie moment</h2>
+   <p class="mut">Tylko niewielka część momentu zamienia się w docisk uszczelki. Reszta to tarcie.</p>
+   <div class="split" id="split"></div>
+   <div class="leg" id="leg"></div>
+  </div>
+ </div>
+</section>
+
+<style>
+.math{background:var(--card);border-top:1px solid var(--line)}
+pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px 14px;font-size:14px;line-height:1.5;overflow-x:auto}
+.math ul{padding-left:1.2em;margin:0 0 12px;max-width:75ch}
+.math li{margin-bottom:6px}
+.math dt{font-weight:500;margin-top:10px}
+.math dd{margin:2px 0 0;color:var(--mut)}
+</style>
+<section class="band math">
+ <div class="wrap two">
+  <div>
+   <h2>Jak to jest liczone</h2>
+<pre>A_G  = π/4·(Dz² − Dw²)          pole uszczelki
+F_p  = π/4·G²·p                  siła od ciśnienia, G = (Dz+Dw)/2
+F    = k·(Q_min·A_G + F_p) / (1 − R)   wymagany docisk
+F_max = Q_max·A_G                maks. docisk uszczelki
+
+M = F·( P/(2π) + μG·d₂/(2·cos(α/2)) + μK·D_Km/2 )   VDI 2230</pre>
+   <p>Ciśnienie odpycha króciec od korpusu i odciąża uszczelkę. Dlatego do nacisku minimalnego dodajemy siłę od ciśnienia. Z czasem uszczelka osiada i traci część docisku (relaksacja R), więc siłę przy montażu dzielimy przez (1 − R). W pracy na uszczelce zostaje co najmniej Q_min. Przy montażu, bez ciśnienia, uszczelka przenosi całą siłę F i nie może przekroczyć Q_max.</p>
+   <h2 style="margin-top:22px">Tryb „nieszczelność z karty”</h2>
+   <p>Karta podaje nieszczelność zmierzoną w badaniu (np. DIN 3535-6, EN 13555): dla konkretnego gazu, ciśnienia i nacisku na uszczelkę. Wartość jest ważna tylko wtedy, gdy uszczelka w pracy ma co najmniej taki nacisk jak w badaniu. Dlatego nacisk badania pełni rolę Q_min, a nieszczelność przelicza się na Twoje złącze:</p>
+<pre>L = L_ref · (U/U_ref) · (b_ref/b) · (M/η)/(M/η)_ref · (p₁²−p₀²)/(p₁,ref²−p₀²)
+
+U = π·G   obwód uszczelki      b = (Dz−Dw)/2   szerokość
+M, η      masa molowa i lepkość gazu
+p₁, p₀    ciśnienie bezwzględne wewnątrz i na zewnątrz
+V̇ [ml/min] = L [mg/s] · 60 / ρ_n,   ρ_n = M / 22,414 [mg/ml]
+
+Krzywa z 2–3 punktów:  L(Q) = a·Q⁻ⁿ   (dopasowanie w skali log-log)
+Wymagany nacisk w pracy: Q = (a·S / L_dop)^(1/n),  S – przelicznik jak wyżej</pre>
+   <p>Jedna wartość z karty mówi tylko, że przy nacisku z badania lub większym nieszczelność nie przekroczy podanej. Dlatego połączenie jest szczelne, gdy nieszczelność złącza wynosi tyle co w karcie lub mniej, a uzyskuje się to momentem dającym nacisk z badania lub większym. Krzywa z kilku punktów pozwala znaleźć moment dla dowolnego wymagania.</p>
+   <p class="mut">Przelicznik zakłada przepływ lepki (laminarny) przez uszczelkę. Przy bardzo szczelnych uszczelkach przeważa przepływ molekularny i wynik jest przybliżony. Poniżej nacisku badania nieszczelność może być wyraźnie większa, a kalkulator jej nie szacuje.</p>
+   <dl>
+    <dt>Nacisk min (Q_min)</dt><dd>Najmniejszy nacisk, przy którym uszczelka wypełnia nierówności czół i jest szczelna.</dd>
+    <dt>Nacisk maks (Q_max)</dt><dd>Nacisk, powyżej którego uszczelka płynie, pęka albo traci sprężystość.</dd>
+    <dt>Współczynnik bezpieczeństwa k</dt><dd>Zapas na rozrzut tarcia, dokładność klucza i osiadanie uszczelki. Dla gazów obojętnych zwykle 1,2–1,3, dla wodoru i helu 1,3–1,5. To założenie projektowe, nie wartość normowa.</dd>
+   </dl>
+  </div>
+  <div>
+   <h2>Ograniczenia</h2>
+   <ul>
+    <li>To narzędzie do szacowania. Jeśli producent złącza podaje moment lub liczbę obrotów, obowiązują dane producenta.</li>
+    <li>Współczynniki tarcia mają duży rozrzut (±20–30%). Klucz dynamometryczny dodaje kolejne ±5–10%.</li>
+    <li>Model zakłada sztywne złącze: całe ciśnienie odciąża uszczelkę. To podejście ostrożne.</li>
+    <li>Nie sprawdza wytrzymałości gwintu ani nakrętki.</li>
+    <li>O-ring w rowku pracuje inaczej: nakrętkę dokręca się do styku metal–metal.</li>
+    <li>Tlen: tylko smary dopuszczone do tlenu, nigdy olej ani smar mineralny.</li>
+    <li>Wodór i hel: po montażu sprawdzić szczelność, najlepiej testem helowym.</li>
+   </ul>
+   <p class="mut" style="font-size:14px">Współczynniki tarcia: typowe wartości wg VDI 2230. Naciski min/maks i relaksacja przy materiałach: wartości orientacyjne, do zastąpienia danymi producenta. Relaksację karty podają często jako współczynnik P_QR (EN 13555) — wtedy R = 1 − P_QR. Dane badania w trybie nieszczelności to przykład.</p>
+  </div>
+ </div>
+</section>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const THR=[
+ ["G 1/4 (BSPP)",13.157,1.337,55,[12,18],[15,22]],
+ ["G 3/8 (BSPP)",16.662,1.337,55,[15,22],[18,26]],
+ ["G 1/2 (BSPP)",20.955,1.814,55,[15,24],[22,30]],
+ ["G 3/4 (BSPP)",26.441,1.814,55,[21,30],[28,37]],
+ ["G 1 (BSPP)",33.249,2.309,55,[27,38],[35,46]],
+ ["M16×1,5",16,1.5,60,[10,15],[14,20]],
+ ["M20×1,5",20,1.5,60,[13,19],[18,25]],
+ ["M24×1,5",24,1.5,60,[17,23],[22,30]],
+ ["UNF 9/16-18",14.288,1.411,60,[9,13],[12,18]],
+ ["UNF 3/4-16",19.05,1.5875,60,[12,17],[16,24]],
+ ["Własny",20,1.5,60,null,null]];
+const LUB=[
+ ["Sucho, stal ocynkowana",.16,.16],
+ ["Sucho, stal nierdzewna (ryzyko zatarcia)",.30,.30],
+ ["Olej mineralny (nie do tlenu!)",.12,.12],
+ ["Pasta MoS₂",.08,.08],
+ ["Smar PTFE / fluorowy (zgodny z O₂)",.10,.10],
+ ["Własne μ",.12,.12]];
+// [nazwa, Q_min, Q_max, relaksacja %] – wartości orientacyjne
+const GM=[
+ ["PTFE czyste",15,50,35],
+ ["PTFE ekspandowane",20,120,20],
+ ["Płytka włóknista bezazbestowa",20,100,20],
+ ["Aluminium miękkie",60,200,5],
+ ["Miedź miękka",90,300,5],
+ ["Stal miękka",125,400,3],
+ ["Dane producenta",0,0,0]];
+// [nazwa, k, flaga, M g/mol, η µPa·s (20°C)]
+const GAS=[
+ ["Powietrze",1.2,"",28.97,18.1],
+ ["Azot",1.2,"",28.01,17.6],
+ ["Argon",1.2,"",39.95,22.3],
+ ["CO₂",1.2,"",44.01,14.7],
+ ["Tlen",1.3,"o2",32.00,20.4],
+ ["Gaz ziemny / metan",1.3,"",16.04,11.0],
+ ["Wodór",1.4,"h2",2.016,8.8],
+ ["Hel",1.4,"he",4.003,19.6]];
+const opt=(a,s)=>a.map((r,i)=>`<option value="${i}"${i===s?" selected":""}>${r[0]}</option>`).join("");
+$("thr").innerHTML=opt(THR,2);$("lub").innerHTML=opt(LUB,4);$("gm").innerHTML=opt(GM,4);$("gas").innerHTML=opt(GAS,6);$("tgas").innerHTML=opt(GAS,1);
+const isL=()=>$("gmode").value==="l";
+const fillThr=()=>{const t=THR[+$("thr").value];$("d").value=t[1];$("P").value=t[2];$("al").value=t[3];if(t[4]){$("gi").value=t[4][0];$("go").value=t[4][1];$("dki").value=t[5][0];$("dka").value=t[5][1];}};
+const fillLub=()=>{const l=LUB[+$("lub").value];$("mg").value=l[1];$("mk").value=l[2];};
+const fillGm=()=>{const g=GM[+$("gm").value];if(!g[1])return;$("rel").value=g[3];if(!isL()){$("qmin").value=g[1];$("qmax").value=g[2];}};
+const fillGas=()=>{$("k").value=GAS[+$("gas").value][1];};
+const setMode=()=>{const l=isL(),c=l&&$("lsrc").value==="c";$("lk").hidden=!l;
+ $("lk1").hidden=c;$("lkc").hidden=!c;$("lbQmin").hidden=c;
+ $("lbLdop").firstChild.textContent=c?"Wymagana nieszczelność złącza [mg/s]":"Dopuszczalna nieszczelność złącza [mg/s] (opcjonalnie)";
+ $("lbQmin").firstChild.textContent=l?"Nacisk w badaniu [MPa]":"Nacisk min [MPa]";
+ $("gHint").textContent=l?"Nacisk w badaniu to minimum, przy którym wartość z karty jest ważna. Nacisk maks wpisz, jeśli go znasz.":"Wpisz wartości z karty producenta. Podpowiedzi przy materiałach są orientacyjne.";};
+fillThr();fillLub();fillGm();fillGas();
+// wartości startowe: przykład G 1/2, uszczelka miedziana, wodór 40 bar
+const START={gi:15,go:24,dki:22,dka:30,mg:0.10,mk:0.10,qmin:90,qmax:300,rel:5,p:40,k:1.4,
+ lref:0.02,tgi:50,tgo:90,tp:40,ldop:0.001};
+Object.entries(START).forEach(([i,v])=>$(i).value=v);
+$("lunit").value="m";
+let qQ="90",qL="32";
+[[10,0.1],[20,0.01],[40,0.001]].forEach((q,i)=>{$("q"+(i+1)).value=q[0];$("l"+(i+1)).value=q[1];});
+const n=i=>parseFloat(String($(i).value).replace(",","."))||0;
+const f1=(x,d=1)=>x.toLocaleString("pl-PL",{maximumFractionDigits:d,minimumFractionDigits:d});
+const nm=x=>f1(x,x<10?1:0);
+const kn=F=>F>=1000?f1(F/1000,1)+" kN":f1(F,0)+" N";
+const K=(mg,mk,g)=>(g.P/(2*Math.PI)+mg*g.d2/(2*Math.cos(g.a/2))+mk*g.Dkm/2)/1000;
+
+function calc(){
+ const d=n("d"),P=n("P"),a=n("al")*Math.PI/180;
+ const tIdx=+$("thr").value,isG=THR[tIdx][0].startsWith("G ");
+ const d2=d-(isG?0.640327:0.649519)*P;
+ const Dkm=(n("dki")+n("dka"))/2;
+ const gi=n("gi"),go=n("go"),G=(gi+go)/2;
+ const Ag=Math.PI/4*(go*go-gi*gi);
+ const p=n("p")/10,k=n("k")||1,qmax=n("qmax"),R=Math.min(Math.max(n("rel"),0),90)/100;
+ const Fp=Math.PI/4*G*G*p;
+ const g={P,d2,a,Dkm},mg=n("mg"),mk=n("mk");
+ const kk=K(mg,mk,g);
+ // leakage model
+ const LM=isL(),cur=LM&&$("lsrc").value==="c",Ldop=n("ldop");
+ let qmin=n("qmin"),S=0,spec=x=>x,fit=null,Lcard=0,lkErr="",LK=null;
+ if(LM){
+  const ga=GAS[+$("gas").value],gt=GAS[+$("tgas").value];
+  const tgi=n("tgi"),tgo=n("tgo"),Uref=Math.PI*(tgi+tgo)/2/1000,bref=(tgo-tgi)/2;
+  const U=Math.PI*G/1000,b=(go-gi)/2;
+  const p1=n("p")+1.013,pr=n("tp")+1.013,p0=1.013;
+  spec=x=>$("lunit").value==="m"?x:x/(Uref||1);
+  S=U*(bref/(b||1))*((ga[3]/ga[4])/(gt[3]/gt[4]))*((p1*p1-p0*p0)/(pr*pr-p0*p0));
+  LK={U,Uref,bref,b,ga,gt,p1,pr,p0,gr:(ga[3]/ga[4])/(gt[3]/gt[4]),prr:(p1*p1-p0*p0)/(pr*pr-p0*p0)};
+  if(cur){
+   const pts=[1,2,3].map(i=>[n("q"+i),spec(n("l"+i))]).filter(q=>q[0]>0&&q[1]>0);
+   if(pts.length<2)lkErr="Podaj co najmniej 2 punkty krzywej.";
+   else{
+    const X=pts.map(q=>Math.log(q[0])),Y=pts.map(q=>Math.log(q[1])),mx=X.reduce((s,v)=>s+v,0)/X.length,my=Y.reduce((s,v)=>s+v,0)/Y.length;
+    let sxy=0,sxx=0;X.forEach((x,i)=>{sxy+=(x-mx)*(Y[i]-my);sxx+=(x-mx)**2});
+    const nn=sxx>0?-sxy/sxx:0;
+    if(!(nn>0))lkErr="Nieszczelność w punktach musi maleć wraz z naciskiem.";
+    else{fit={n:nn,a:Math.exp(my+nn*mx),qlo:Math.min(...pts.map(q=>q[0])),qhi:Math.max(...pts.map(q=>q[0]))};
+     if(!(Ldop>0))lkErr="Podaj dopuszczalną nieszczelność złącza.";
+     else qmin=(fit.a*S/Ldop)**(1/fit.n);}
+   }
+  }else Lcard=spec(n("lref"))*S;
+ }
+ const F=k*(qmin*Ag+Fp)/(1-R), Fmax=qmax*Ag, M0=(qmin*Ag+Fp)/(1-R)*kk;
+ const M=F*kk,Mmax=Fmax*kk;
+ const ok=d>0&&P>0&&go>gi&&Dkm>0&&F>0&&!lkErr;
+ const fits=qmax>0&&F<=Fmax;
+ $("mOut").innerHTML=(ok?nm(M):"–")+"<small>Nm</small>";
+ $("win").innerHTML=!ok?"":qmax>0?(fits?`Okno montażowe: <b>${nm(M)} – ${nm(Mmax)} Nm</b>`:`<b style="color:#ff7a6b">Brak okna: maks. dla uszczelki ${nm(Mmax)} Nm</b>`):"Podaj nacisk maks, aby wyznaczyć górną granicę";
+ $("fOut").textContent=ok?kn(F):"–";
+ $("sOut").textContent=ok?f1(F/Ag,0)+" MPa":"–";
+ $("s2Out").textContent=ok?f1((F*(1-R)-Fp)/Ag,0)+" MPa":"–";
+ const ga=GAS[+$("gas").value],vol=L=>L*60/(ga[3]/22.414),pr2=x=>x.toPrecision(2).replace(".",",");
+ // leakage at a given torque (joint, mg/s)
+ const Qres=Mx=>(Mx/kk*(1-R)-Fp)/Ag;
+ const Lof=Mx=>{const q=Qres(Mx);if(q<=0)return NaN;return cur?fit.a*S*q**(-fit.n):(q>=qmin-1e-9?Lcard:NaN);};
+ let L=0;
+ if(LM&&ok){
+  L=Lof(M);
+  const good=!(Ldop>0)||L<=Ldop;
+  $("lkOut").innerHTML=`<span>Nieszczelność ${cur?"szac.":"maks."} <b style="color:${good?"#fff":"#ff7a6b"}">${pr2(L)} mg/s</b> (${pr2(vol(L))} ml/min)</span>`+(Ldop>0?`<span>Dopuszczalna <b>${String(Ldop).replace(".",",")} mg/s</b> ${good?"✓":"✗"}</span>`:"");
+  $("lkNote").innerHTML=cur
+   ?`Aby połączenie było szczelne, nieszczelność złącza musi wynieść <b>${pr2(Ldop)} mg/s lub mniej</b>. Według krzywej producenta wymaga to nacisku w pracy co najmniej <b>${f1(qmin,1)} MPa</b>, czyli momentu <b>${nm(M0)} Nm lub większego</b>. Z zapasem k = ${f1(k,2)}: <b>${nm(M)} Nm</b>, szacowana nieszczelność ${pr2(L)} mg/s.`
+   :`Aby połączenie było szczelne, nieszczelność złącza musi wynieść <b>${pr2(Lcard)} mg/s lub mniej</b> (wartość z karty przeliczona na to złącze i gaz, ${pr2(vol(Lcard))} ml/min). Osiągniesz ją momentem, który daje nacisk z badania ${f1(qmin,0)} MPa w pracy: <b>${nm(M0)} Nm lub większym</b>. Z zapasem k = ${f1(k,2)}: <b>${nm(M)} Nm</b>. Przy mniejszym momencie nieszczelność nie jest znana.`;
+ }
+ $("lkOut").hidden=!LM;$("lkBand").hidden=!(LM&&ok);
+ if(LM&&ok)draw(Lof,{M0,M,Mmax:qmax>0?Mmax:0,Ldop,Lcard,cur});
+ // steps
+ {
+  const e=(x,dd=2)=>isFinite(x)?f1(x,dd):"–",sc=x=>isFinite(x)&&x>0?x.toExponential(2).replace(".",","):"–";
+  const ST=[];
+  ST.push(["Geometria","Średnica podziałowa gwintu, średnia średnica uszczelki i oparcia nakrętki, pole uszczelki.",
+   `d₂ = d − ${isG?"0,6403":"0,6495"}·P = ${e(d,3)} − ${isG?"0,6403":"0,6495"}·${e(P,3)} = ${e(d2,3)} mm
+G = (Dw + Dz)/2 = (${e(gi,1)} + ${e(go,1)})/2 = ${e(G,2)} mm
+D_Km = (${e(n("dki"),1)} + ${e(n("dka"),1)})/2 = ${e(Dkm,2)} mm
+A_G = π/4·(Dz² − Dw²) = π/4·(${e(go,1)}² − ${e(gi,1)}²) = ${e(Ag,1)} mm²`]);
+  if(LM&&LK){
+   ST.push(["Przeliczenie nieszczelności z badania na złącze","Obwód i szerokość uszczelki, rodzaj gazu (M/η) i ciśnienie bezwzględne (p₁² − p₀²) — przepływ lepki.",
+   `U = π·G = ${e(LK.U*1000,1)} mm = ${e(LK.U,4)} m      U_ref = ${e(LK.Uref,4)} m
+b = (Dz − Dw)/2 = ${e(LK.b,2)} mm      b_ref = ${e(LK.bref,2)} mm
+gaz: (M/η) ${LK.ga[0]} / (M/η) ${LK.gt[0]} = (${e(LK.ga[3],2)}/${e(LK.ga[4],1)}) / (${e(LK.gt[3],2)}/${e(LK.gt[4],1)}) = ${e(LK.gr,3)}
+ciśnienie: (p₁² − p₀²)/(p₁,ref² − p₀²) = (${e(LK.p1,3)}² − ${e(LK.p0,3)}²)/(${e(LK.pr,3)}² − ${e(LK.p0,3)}²) = ${sc(LK.prr)}
+S = U·(b_ref/b)·gaz·ciśnienie = ${sc(S)} [mg/s na 1 mg/(s·m)]`]);
+   if(cur&&fit)ST.push(["Krzywa nieszczelności i wymagany nacisk","Dopasowanie L = a·Q⁻ⁿ do punktów (skala log-log), potem nacisk, przy którym złącze osiąga wymaganą nieszczelność.",
+   `n = ${e(fit.n,3)}      a = ${sc(fit.a)}
+Q = (a·S / L_dop)^(1/n) = (${sc(fit.a)}·${sc(S)} / ${sc(Ldop)})^(1/${e(fit.n,3)}) = ${e(qmin,1)} MPa`]);
+   else if(!cur)ST.push(["Nieszczelność z karty dla złącza","Wartość z badania przeliczona na Twoje złącze. Obowiązuje przy nacisku z badania lub większym.",
+   `L = L_ref·S = ${e(spec(n("lref")),4)}·${sc(S)} = ${sc(Lcard)} mg/s
+Q_wym = nacisk w badaniu = ${e(qmin,1)} MPa`]);
+  }
+  ST.push(["Siła docisku","Nacisk wymagany na całym polu uszczelki plus siła od ciśnienia, z zapasem k i relaksacją R.",
+   `F_p = π/4·G²·p = π/4·${e(G,2)}²·${e(p,4)} MPa = ${e(Fp,1)} N
+Q·A_G = ${e(qmin,1)}·${e(Ag,1)} = ${e(qmin*Ag,0)} N
+F_min = (Q·A_G + F_p)/(1 − R) = (${e(qmin*Ag,0)} + ${e(Fp,1)})/(1 − ${e(R,2)}) = ${e(M0/kk,0)} N
+F = k·F_min = ${e(k,2)}·${e(M0/kk,0)} = ${e(F,0)} N`+(qmax>0?`
+F_max = Q_max·A_G = ${e(qmax,0)}·${e(Ag,1)} = ${e(Fmax,0)} N`:"")]);
+  const t1=P/(2*Math.PI),t2=mg*d2/(2*Math.cos(a/2)),t3=mk*Dkm/2;
+  ST.push(["Współczynnik momentu (VDI 2230)","Część na skok gwintu (docisk), tarcie w gwincie i tarcie pod nakrętką, w mm.",
+   `P/(2π) = ${e(P,3)}/(2π) = ${e(t1,3)} mm
+μG·d₂/(2·cos(α/2)) = ${e(mg,2)}·${e(d2,3)}/(2·cos ${e(a*90/Math.PI,1)}°) = ${e(t2,3)} mm
+μK·D_Km/2 = ${e(mk,2)}·${e(Dkm,2)}/2 = ${e(t3,3)} mm
+suma = ${e(t1+t2+t3,3)} mm`]);
+  ST.push(["Moment dokręcenia","Siła razy współczynnik momentu.",
+   `M_min = F_min·suma = ${e(M0/kk,0)} N·${e(kk*1000,3)} mm = ${e(M0,1)} Nm
+M = F·suma = ${e(F,0)} N·${e(kk*1000,3)} mm = ${e(M,1)} Nm`+(qmax>0?`
+M_max = F_max·suma = ${e(Mmax,1)} Nm`:"")]);
+  ST.push(["Kontrola nacisku","Nacisk przy montażu (bez ciśnienia) i w pracy (po relaksacji, pod ciśnieniem).",
+   `montaż: F/A_G = ${e(F,0)}/${e(Ag,1)} = ${e(F/Ag,1)} MPa${qmax>0?(F/Ag<=qmax?" ≤ ":" > ")+"Q_max "+e(qmax,0)+" MPa":""}
+praca: (F·(1 − R) − F_p)/A_G = (${e(F*(1-R),0)} − ${e(Fp,1)})/${e(Ag,1)} = ${e((F*(1-R)-Fp)/Ag,1)} MPa ≥ ${e(qmin,1)} MPa`]);
+  $("stepsBody").innerHTML=ok?ST.map((q,i)=>`<div class="step"><h3>${i+1}. ${q[0]}</h3><p>${q[1]}</p><pre>${q[2]}</pre></div>`).join(""):"<p>Uzupełnij dane, aby zobaczyć obliczenia.</p>";
+ }
+ $("lbTh").textContent=THR[tIdx][0];
+ $("lbF").textContent="F = "+(ok?kn(F):"–");
+ $("lbP").textContent="p = "+f1(n("p"),1)+" bar → "+kn(Fp);
+ // scale
+ const top=Math.max(M,Mmax||0)*1.15,max=Math.max(10,Math.ceil(top/10)*10),st=max/5,X=v=>Math.min(v/max*100,100);
+ let s="";for(let v=0;v<=max+1e-9;v+=st){const x=X(v);s+=`<i style="left:${x}%"></i><span style="left:${Math.min(Math.max(x,3),97)}%">${f1(v,0)}</span>`;}
+ if(ok&&qmax>0){if(fits)s+=`<div class="ok" style="left:${X(M)}%;width:${X(Mmax)-X(M)}%"></div>`;s+=`<div class="bad" style="left:${X(Mmax)}%;right:0"></div>`;}
+ s+=`<div class="ptr" style="left:${ok?X(M):0}%"></div>`;$("scale").innerHTML=s;
+ // compare
+ const rows=LUB.slice(0,5).map((l,i)=>{const q=K(l[1],l[2],g);return{n:l[0].replace(/ \(.*\)/,""),a:F*q,b:Fmax*q,on:i===+$("lub").value}});
+ const mx=Math.max(...rows.map(r=>Math.max(r.a,r.b)))||1;
+ $("cmp").innerHTML=ok?rows.map(r=>{const L=r.a/mx*100,W=Math.max((Math.max(r.b,r.a)-r.a)/mx*100,1.2);return`<div class="bar${r.on?" on":""}"><span>${r.n}</span><span class="t"><i style="left:${L}%;width:${W}%"></i></span><b>${nm(r.a)}${qmax>0?"–"+nm(r.b):""} Nm</b></div>`}).join(""):"";
+ // split
+ const parts=[["Docisk uszczelki",F*P/(2*Math.PI),"var(--cG)"],["Tarcie w gwincie",F*mg*d2/(2*Math.cos(a/2)),"var(--cT)"],["Tarcie pod nakrętką",F*mk*Dkm/2,"var(--cN)"]];
+ const sum=parts.reduce((s,q)=>s+q[1],0)||1;
+ $("split").innerHTML=parts.map(q=>`<i style="width:${q[1]/sum*100}%;background:${q[2]}"></i>`).join("");
+ $("leg").innerHTML=parts.map(q=>`<span style="--c:${q[2]}">${q[0]} ${f1(q[1]/sum*100,0)}%</span>`).join("");
+ // warnings
+ const w=[],gas=GAS[+$("gas").value][2],li=+$("lub").value;
+ if(ok&&qmax>0&&!fits)w.push(["Wymagany docisk przekracza nacisk maks uszczelki. Zmniejsz k, zmień materiał albo poszerz uszczelkę.",""]);
+ if(lkErr)w.push([lkErr,""]);
+ if(!lkErr&&qmin<=0)w.push([LM?"Podaj nacisk, przy którym badano nieszczelność.":"Podaj nacisk min uszczelki z karty producenta.",""]);
+ if(LM&&!cur&&ok&&Ldop>0&&Lcard>Ldop)w.push(["Nieszczelność z karty, przeliczona na to złącze, przekracza dopuszczalną. Jedna wartość z karty nie mówi, o ile spadnie przy większym nacisku — wpisz krzywą (2–3 punkty) albo wybierz szczelniejszą uszczelkę.",""]);
+ if(cur&&fit&&ok&&(qmin<fit.qlo*0.9||qmin>fit.qhi*1.1))w.push([`Wymagany nacisk ${f1(qmin,1)} MPa leży poza zakresem punktów krzywej (${f1(fit.qlo,0)}–${f1(fit.qhi,0)} MPa). To ekstrapolacja — sprawdź z producentem.`,""]);
+ if(isL()&&!(qmax>0))w.push(["Brak nacisku maks: kalkulator nie sprawdza zgniotu uszczelki.","info"]);
+ if(R>=0.4)w.push(["Relaksacja powyżej 40% — rozważ dokręcenie kontrolne po pierwszym cyklu lub inną uszczelkę.","info"]);
+ if(gas==="o2"&&(li===2||li===3))w.push(["Tlen: olej i pasty mineralne mogą zapalić się samoczynnie. Użyj smaru dopuszczonego do tlenu i odtłuszczonych części.",""]);
+ if(li===1)w.push(["Stal nierdzewna na sucho łatwo się zaciera. Rozważ smar zgodny z medium.",""]);
+ if(gas==="h2"||gas==="he")w.push(["Małe cząsteczki: po montażu wykonaj próbę szczelności, najlepiej helową.","info"]);
+ $("warns").innerHTML=w.map(x=>`<div class="${x[1]}">${x[0]}</div>`).join("");
+}
+function draw(Lof,o){
+ const sv=$("lc"),W=sv.clientWidth||600,H=300,ml=62,mr=14,mt=14,mb=40,iw=W-ml-mr,ih=H-mt-mb;
+ const xmax=Math.max(o.M*1.6,o.Mmax*1.05,10),N=160,pts=[];
+ for(let i=0;i<=N;i++){const x=xmax*i/N,y=Lof(x);if(isFinite(y)&&y>0)pts.push([x,y]);}
+ const ys=pts.map(q=>q[1]).concat([o.Ldop,o.Lcard].filter(v=>v>0));
+ if(!ys.length){sv.innerHTML="";return;}
+ let lo=Math.floor(Math.log10(Math.min(...ys))),hi=Math.ceil(Math.log10(Math.max(...ys)));
+ if(hi-lo>6)hi=lo+6;if(hi===lo)hi++;
+ const X=x=>ml+x/xmax*iw,Y=y=>mt+(hi-Math.log10(Math.min(Math.max(y,10**lo),10**hi)))/(hi-lo)*ih;
+ let s="";
+ for(let e=lo;e<=hi;e++){s+=`<line x1="${ml}" x2="${W-mr}" y1="${Y(10**e)}" y2="${Y(10**e)}" stroke="var(--line)"/><text x="${ml-6}" y="${Y(10**e)+4}" text-anchor="end">1e${e}</text>`;}
+ const st=xmax>200?50:xmax>80?20:xmax>30?10:5;
+ for(let x=0;x<=xmax;x+=st)s+=`<text x="${X(x)}" y="${H-mb+18}" text-anchor="middle">${x}</text>`;
+ s+=`<text x="${ml+iw/2}" y="${H-4}" text-anchor="middle">moment [Nm]</text><text x="14" y="${mt+ih/2}" transform="rotate(-90 14 ${mt+ih/2})" text-anchor="middle">nieszczelność [mg/s]</text>`;
+ if(o.Mmax>0&&o.Mmax<xmax)s+=`<rect x="${X(o.Mmax)}" y="${mt}" width="${X(xmax)-X(o.Mmax)}" height="${ih}" fill="#b42318" opacity=".12"/>`;
+ if(!o.cur)s+=`<rect x="${ml}" y="${mt}" width="${X(o.M0)-ml}" height="${ih}" fill="var(--mut)" opacity=".1"/><text x="${ml+8}" y="${mt+18}">nieznana</text>`;
+ if(o.Ldop>0)s+=`<line x1="${ml}" x2="${W-mr}" y1="${Y(o.Ldop)}" y2="${Y(o.Ldop)}" stroke="var(--cF)" stroke-width="2" stroke-dasharray="6 4"/>`;
+ if(pts.length)s+=`<path d="${pts.map((q,i)=>(i?"L":"M")+X(q[0]).toFixed(1)+" "+Y(q[1]).toFixed(1)).join("")}" fill="none" stroke="var(--cG)" stroke-width="3"/>`;
+ [[o.M0,"min"],[o.M,"z k"]].forEach(([m,t])=>{if(m<xmax)s+=`<line x1="${X(m)}" x2="${X(m)}" y1="${mt}" y2="${mt+ih}" stroke="var(--ink)" stroke-width="1.5"${t==="min"?' stroke-dasharray="3 3"':""}/><text x="${X(m)+4}" y="${mt+ih-6}" style="fill:var(--ink)">${t} ${nm(m)}</text>`;});
+ sv.setAttribute("viewBox",`0 0 ${W} ${H}`);sv.innerHTML=s;
+}
+const roLc=typeof ResizeObserver!=="undefined"&&new ResizeObserver(()=>{if(!$("lkBand").hidden)calc();});if(roLc)roLc.observe($("lc"));
+// highlight on drawing
+const sec=$("sec");
+const hl=key=>{sec.classList.toggle("focus",!!key);sec.querySelectorAll(".el").forEach(e=>e.classList.toggle("hl",e.dataset.k===key));};
+document.querySelectorAll("fieldset").forEach(fs=>{
+ fs.addEventListener("focusin",()=>hl(fs.dataset.k));
+ fs.addEventListener("focusout",e=>{if(!fs.contains(e.relatedTarget))hl(null);});
+ fs.addEventListener("pointerenter",()=>hl(fs.dataset.k));
+ fs.addEventListener("pointerleave",()=>{if(!fs.contains(document.activeElement))hl(null);});
+});
+$("thr").addEventListener("change",()=>{fillThr();calc();});
+$("lub").addEventListener("change",()=>{fillLub();calc();});
+$("gm").addEventListener("change",()=>{fillGm();calc();});
+$("gmode").addEventListener("change",()=>{if(isL()){qQ=$("qmin").value;$("qmin").value=qL;$("qmax").value="";}else{qL=$("qmin").value;$("qmin").value=qQ;}setMode();calc();});
+["lunit","tgas"].forEach(i=>$(i).addEventListener("change",calc));
+$("lsrc").addEventListener("change",()=>{if($("lsrc").value==="c"){$("lunit").value="m";$("tgas").value="7";$("tp").value=40;if(!n("ldop"))$("ldop").value=0.0001;}setMode();calc();});
+setMode();
+$("gas").addEventListener("change",()=>{fillGas();calc();});
+document.querySelectorAll("input").forEach(e=>e.addEventListener("input",calc));
+calc();
+}
+</script>
+</body>
+</html>
