@@ -11,6 +11,7 @@ Działa jako jeden plik HTML: bez instalacji i bez serwera, także na telefonie.
 | Element | Dane wejściowe |
 |---|---|
 | Gwint | G (BSPP), metryczny drobnozwojny, UNF albo własny: średnica, skok, kąt zarysu |
+| Wytrzymałość gwintu | długość gwintu w zaczepie, materiał nakrętki i korpusu (Rm, τB/Rm), wymagany zapas |
 | Nakrętka i smarowanie | tarcie w gwincie μG, tarcie pod nakrętką μK, średnice oparcia nakrętki |
 | Uszczelka | wymiary, nacisk min i maks z karty **albo** nieszczelność z karty (jeden punkt lub krzywa 2–3 punktów), relaksacja [%] |
 | Gaz | rodzaj gazu, ciśnienie robocze, współczynnik bezpieczeństwa k |
@@ -19,6 +20,7 @@ Działa jako jeden plik HTML: bez instalacji i bez serwera, także na telefonie.
 
 - moment dokręcenia i **okno montażowe** od momentu minimalnego (szczelność) do maksymalnego (zgniot uszczelki),
 - siłę docisku oraz nacisk na uszczelkę przy montażu i w pracy,
+- zapas na ścięcie gwintu nakrętki i korpusu; gdy gwint jest słabszy od uszczelki, ogranicza on górną granicę okna montażowego,
 - szacowaną nieszczelność złącza w mg/s i ml/min oraz wykres nieszczelności w funkcji momentu,
 - porównanie momentu przy różnym smarowaniu,
 - podział momentu: docisk, tarcie w gwincie, tarcie pod nakrętką,
@@ -34,6 +36,11 @@ F     = k·(Q_min·A_G + F_p) / (1 − R)      wymagana siła docisku
 F_max = Q_max·A_G                          maksymalna siła dla uszczelki
 
 M = F·( P/(2π) + μG·d₂/(2·cos(α/2)) + μK·D_Km/2 )      VDI 2230
+
+Ścięcie gwintu (L – długość w zaczepie, τB = (τB/Rm)·Rm):
+A_n = π·L·d·(1/2 + tan(α/2)·(d − d₂)/P)        nakrętka
+A_k = π·L·D₁·(1/2 + tan(α/2)·(d₂ − D₁)/P)      korpus
+zapas = min(A_n·τB,n ; A_k·τB,k) / F ≥ S
 ```
 
 **Tryb nieszczelności.** Wartość z karty, zmierzona np. wg DIN 3535-6 lub EN 13555, jest przeliczana na złącze przy założeniu przepływu lepkiego:
@@ -50,7 +57,7 @@ L = L_ref · (U/U_ref) · (b_ref/b) · (M/η)/(M/η)_ref · (p₁² − p₀²)/
 - To narzędzie do **szacowania**. Jeśli producent złącza podaje moment, obowiązują dane producenta.
 - Współczynniki tarcia mają rozrzut ±20–30% i to one najbardziej wpływają na wynik.
 - Model zakłada sztywne złącze i równomierny nacisk na całej powierzchni uszczelki.
-- Nie sprawdza wytrzymałości gwintu ani nakrętki.
+- Sprawdza ścięcie zwojów gwintu przy równomiernym obciążeniu zwojów. Nie sprawdza rozerwania korpusu ani nakrętki poza gwintem.
 - Wartości przy materiałach (naciski, relaksacja) są orientacyjne. Zastąp je danymi z karty producenta.
 - Po montażu instalacji gazowej zawsze wykonaj próbę szczelności.
 
